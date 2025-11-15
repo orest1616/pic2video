@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pic2video-morph-service</title>
+  <title>pic2video – AI Morph</title>
   <link rel="stylesheet" href="/static/styles.css" />
   <script defer src="/static/app.js"></script>
   <link rel="icon" href="data:," />
@@ -12,45 +12,77 @@
   <meta http-equiv="Expires" content="0" />
 </head>
 <body>
-  <div class="container">
-    <h1>pic2video-morph-service</h1>
-    <p>Upload 2 or more images and generate a smooth morph video.</p>
-
-    <form id="morph-form">
-      <div class="dropzone" id="dropzone">
-        <p>Drop images here or click to select</p>
-        <input id="file-input" type="file" accept="image/png,image/jpeg" multiple />
-      </div>
-
-      <div class="controls">
-        <label>
-          Frames per transition
-          <input type="number" id="frames" min="1" max="1000" value="30" />
-        </label>
-        <label>
-          FPS
-          <input type="number" id="fps" min="1" max="120" value="30" />
-        </label>
-        <label>
-          Method
-          <select id="method">
-            <option value="classical" selected>classical</option>
-            <option value="rife" disabled>rife (coming soon)</option>
-            <option value="diffusion" disabled>diffusion (coming soon)</option>
-          </select>
-        </label>
-        <button type="submit">Generate</button>
-      </div>
-    </form>
-
-    <div class="status" id="status"></div>
-
-    <div class="result" id="result" hidden>
-      <h2>Result</h2>
-      <video id="video" controls playsinline></video>
-      <a id="download" download="morph.mp4">Download MP4</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">pic2video – AI Morph</div>
+      <div class="tagline">Плавний морфінг між зображеннями</div>
     </div>
-  </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1 class="card__title">Завантаж свої фото та згенеруй відео</h1>
+      <p class="card__subtitle">Додай 2–10 зображень. Обери метод, кадри і FPS, натисни «Згенерувати відео».</p>
+
+      <div class="grid">
+        <div class="col col--stretch">
+          <div id="dropzone" class="dropzone" aria-label="Зона для перетягування файлів">
+            <div class="dropzone__content">
+              <div class="dropzone__icon" aria-hidden="true">📷</div>
+              <div class="dropzone__title">Перетягни фото сюди</div>
+              <div class="dropzone__hint">або</div>
+              <button id="chooseBtn" type="button" class="btn btn--ghost">Обрати файли</button>
+              <input id="fileInput" type="file" accept="image/png,image/jpeg" multiple hidden />
+            </div>
+          </div>
+          <div id="thumbs" class="thumbs" aria-live="polite"></div>
+        </div>
+
+        <div class="col col--fixed">
+          <form id="morphForm" class="form" novalidate>
+            <div class="form__group">
+              <label for="method">Метод морфінгу</label>
+              <select id="method" name="method">
+                <option value="classical" selected>Класичний (warp)</option>
+                <option value="diffusion">DiffMorpher (дифузійний)</option>
+                <option value="rife" disabled>RIFE (скоро)</option>
+              </select>
+            </div>
+            <div class="form__row">
+              <div class="form__group">
+                <label for="frames">Кадри на перехід</label>
+                <input id="frames" name="frames" type="number" min="1" max="1000" value="30" />
+              </div>
+              <div class="form__group">
+                <label for="fps">FPS</label>
+                <input id="fps" name="fps" type="number" min="1" max="120" value="30" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="generateBtn" type="submit" class="btn btn--primary" disabled>
+                Згенерувати відео
+              </button>
+              <button id="clearBtn" type="button" class="btn btn--ghost">Очистити</button>
+            </div>
+
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="card result" hidden>
+      <h2 class="card__title">Результат</h2>
+      <video id="video" class="video" controls playsinline></video>
+      <div class="actions">
+        <a id="download" class="btn btn--primary" download="morph.mp4">Завантажити відео</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container small muted">© pic2video</div>
+  </footer>
 </body>
 </html>
-
