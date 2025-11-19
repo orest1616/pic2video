@@ -21,12 +21,13 @@
 
 - Ендпойнти: `app/api/routes_morph.py`, схеми: `app/api/schemas.py`
 - Пайплайн: `app/morph/pipeline.py`, двигуни: `app/morph/base.py`, класичний морф: `app/morph/classical_morph.py`
+  - `rife` реалізовано через TF Hub FILM (інтерполяція кадрів) у `app/morph/film_engine.py`.
 - Зберігання/джоби: `app/services/storage_service.py`, `app/services/morph_service.py`
 - Веб‑UI: `web/templates/index.html`, `web/static/*`
 
 ## Обмеження і нотатки
 
 - Потрібен ffmpeg для H.264 через `imageio-ffmpeg`; є fallback на OpenCV `VideoWriter`.
+- Для методу `rife` потрібні `tensorflow` і `tensorflow_hub`; модель завантажується з `FILM_MODEL_HANDLE` (деф. `https://tfhub.dev/google/film/1`).
 - Ліміти аплоадів керуються змінними оточення: `MAX_UPLOAD_IMAGES`, `MAX_IMAGE_SIZE_MB`, `ALLOWED_IMAGE_TYPES`.
 - Робочі каталоги: `./data/input|output|jobs` (налаштовується `MORPH_WORK_DIR`).
-

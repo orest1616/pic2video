@@ -34,6 +34,11 @@ class Settings(BaseModel):
     default_frames_per_transition: int = Field(default_factory=lambda: int(os.getenv("DEFAULT_FRAMES_PER_TRANSITION", "30")))
     default_fps: int = Field(default_factory=lambda: int(os.getenv("DEFAULT_FPS", "30")))
 
+    # FILM (TF Hub) model handle used for RIFE-like frame interpolation
+    film_model_handle: str = Field(
+        default_factory=lambda: os.getenv("FILM_MODEL_HANDLE", "https://tfhub.dev/google/film/1")
+    )
+
     @property
     def input_dir(self) -> Path:
         return self.morph_work_dir / "input"
@@ -72,4 +77,3 @@ def ensure_directories(settings: Settings) -> None:
 # Singleton settings used by application code
 settings = Settings()
 ensure_directories(settings)
-

@@ -2,6 +2,8 @@
 
 FROM python:3.11-slim AS builder
 
+ARG WITH_FILM=0
+
 ENV VIRTUAL_ENV=/opt/venv
 RUN python -m venv $VIRTUAL_ENV
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
@@ -16,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY pyproject.toml README.md /app/
 RUN pip install --upgrade pip && \
-    pip install .
+    if [ "$WITH_FILM" = "1" ]; then pip install .[film]; else pip install .; fi
 
 
 FROM python:3.11-slim AS runtime

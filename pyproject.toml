@@ -25,3 +25,9 @@ dependencies = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["app*", "web*", "k8s*", "docker*"]
+
+[project.optional-dependencies]
+film = [
+  "tensorflow-cpu>=2.15.0; platform_system == 'Linux'",
+  "tensorflow-hub>=0.16.1",
+]

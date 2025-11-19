@@ -6,6 +6,7 @@ Generate smooth morphing videos between 2–N images via a REST API and a minima
 
 - FastAPI app exposing `/api/v1/morph` for uploads and `/` for a simple UI.
 - Classical morphing: grid-based Delaunay triangulation + per-triangle affine warps + cross-dissolve.
+- RIFE method (beta): implemented via TF Hub FILM frame interpolation backend for high-quality in-between frames.
 - Outputs MP4 (H.264 via ffmpeg) with configurable frames per transition and FPS.
 - Containerized and deployable to Kubernetes (GKE-compatible), also runs on RunPod unchanged.
 
@@ -50,6 +51,7 @@ docker/Dockerfile         # Production image
 ## Run locally (Python)
 
 Prereqs: Python 3.11, ffmpeg installed (Docker image includes it).
+Optional for RIFE/FILM: tensorflow + tensorflow-hub. In Docker, enable via build arg `WITH_FILM=1` (installs optional deps `.[film]`). On macOS, prefer Docker.
 
 ```
 python -m venv .venv
@@ -65,6 +67,8 @@ Open http://localhost:8080 to use the UI. API docs at http://localhost:8080/docs
 
 ```
 docker build -t pic2video-morph-service:latest .
+# or to include FILM (TF) deps:
+docker build -t pic2video-morph-service:film --build-arg WITH_FILM=1 .
 docker run --rm -p 8080:8080 -e APP_PORT=8080 pic2video-morph-service:latest
 ```
 
@@ -86,7 +90,7 @@ cp .env.example .env
 2) Up:
 
 ```
-docker compose up --build
+docker compose up --build  # uses WITH_FILM from .env (default 0)
 ```
 
 Access the UI at http://localhost:${HOST_PORT:-8090}. The app listens on `APP_PORT` inside the container (default 8080), and Compose maps it to `HOST_PORT`.
@@ -128,7 +132,7 @@ This service is a self-contained HTTP server. To run on RunPod:
     - `files`: 2+ images (JPEG/PNG)
     - `frames_per_transition` (int, default 30)
     - `fps` (int, default 30)
-    - `method` (enum: classical|rife|diffusion; only classical implemented)
+    - `method` (enum: classical|rife|diffusion; classical always available; rife requires FILM deps)
   - returns: `video/mp4` stream
 
 Example:
@@ -153,10 +157,11 @@ curl -X POST \
 - `ALLOWED_IMAGE_TYPES` (default `image/jpeg,image/png`)
 - `DEFAULT_FRAMES_PER_TRANSITION` (default `30`)
 - `DEFAULT_FPS` (default `30`)
+- `FILM_MODEL_HANDLE` (default `https://tfhub.dev/google/film/1`) – TF Hub module for the RIFE method
 
 ## Known limitations / future work
 
-- Only classical morphing is implemented; add RIFE for high-quality frame interpolation.
+- RIFE currently uses TF Hub FILM as backend and requires tensorflow + network (or cached model). Build with `WITH_FILM=1` to include deps. Native RIFE may be added later.
 - Add diffusion-based morphing leveraging Stable Diffusion or similar techniques.
 - Optional background worker (e.g., Celery/Redis) for long jobs; current implementation is synchronous.
 - H.264 requires ffmpeg; Docker image includes ffmpeg, but some platforms may prefer `avc1` via OpenCV if available.

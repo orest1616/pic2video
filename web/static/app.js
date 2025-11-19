@@ -10,6 +10,7 @@
   const fpsInput = document.getElementById('fps');
   const generateBtn = document.getElementById('generateBtn');
   const clearBtn = document.getElementById('clearBtn');
+  const demoBtn = document.getElementById('demoBtn');
   const statusEl = document.getElementById('status');
 
   const resultEl = document.getElementById('result');
@@ -169,6 +170,70 @@
     } finally {
       isProcessing = false;
       updateButtonState();
+    }
+  });
+
+  // Генерація демо-зображень (без мережі), викликається по кліку
+  const createSampleImage = (title, opts = {}) => {
+    const width = opts.width || 800;
+    const height = opts.height || 600;
+    const bg1 = opts.bg1 || '#4f46e5';
+    const bg2 = opts.bg2 || '#22c55e';
+    const emoji = opts.emoji || '🌄';
+    const fg = opts.fg || '#ffffff';
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, bg1); grad.addColorStop(1, bg2);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
+    // Decor: circles
+    ctx.globalAlpha = 0.15; ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 6; i++) {
+      const r = 40 + Math.random() * 120;
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Emoji
+    ctx.font = `${Math.floor(height * 0.25)}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, width / 2, height / 2 - height * 0.1);
+    // Title
+    ctx.fillStyle = fg;
+    ctx.font = `bold ${Math.floor(height * 0.08)}px system-ui, sans-serif`;
+    ctx.fillText(title, width / 2, height / 2 + height * 0.15);
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.9);
+    });
+  };
+
+  demoBtn.addEventListener('click', async () => {
+    try {
+      if (selectedFiles.length >= MAX_FILES) {
+        showStatus(`Максимум ${MAX_FILES} зображень. Демо не додано.`, { type: 'error' });
+        return;
+      }
+      const remaining = Math.min(2, MAX_FILES - selectedFiles.length);
+      const palette = [
+        ['#0ea5e9', '#8b5cf6', '🖼️', 'Sample A'],
+        ['#ef4444', '#22c55e', '🌇', 'Sample B'],
+      ];
+      const blobs = [];
+      for (let i = 0; i < remaining; i++) {
+        const [bg1, bg2, emoji, title] = palette[i % palette.length];
+        // eslint-disable-next-line no-await-in-loop
+        const b = await createSampleImage(title, { bg1, bg2, emoji });
+        blobs.push(b);
+      }
+      blobs.forEach((b, i) => selectedFiles.push(new File([b], `sample_${Date.now()}_${i + 1}.jpg`, { type: 'image/jpeg' })));
+      renderThumbs();
+      updateButtonState();
+      showStatus(`Додано ${blobs.length} демо-зобр.`);
+    } catch (err) {
+      console.error(err);
+      showStatus('Не вдалося створити демо‑зображення.', { type: 'error' });
     }
   });
 

@@ -41,9 +41,10 @@ def get_engine(method: MorphMethod) -> MorphEngine:
 
         return ClassicalMorphEngine()
     elif method == MorphMethod.rife:
-        raise NotImplementedError("RIFE engine not implemented yet")
+        from .film_engine import FilmInterpolationEngine
+
+        return FilmInterpolationEngine()
     elif method == MorphMethod.diffusion:
         raise NotImplementedError("Diffusion engine not implemented yet")
     else:
         raise ValueError(f"Unknown morph method: {method}")
-
