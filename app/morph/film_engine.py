@@ -28,17 +28,20 @@ class FilmInterpolationEngine(MorphEngine):
         try:
             import tensorflow as tf  # noqa: F401
             import tensorflow_hub as hub
-        except Exception as e:  # pragma: no cover - env dependent
+        except ImportError as e:  # pragma: no cover - env dependent
             raise RuntimeError(
-                "TensorFlow and tensorflow_hub are required for FILM engine."
+                "TensorFlow and tensorflow_hub are required for FILM engine. "
+                "Install with: pip install 'pic2video-morph-service[film]' or "
+                "pip install tensorflow-cpu tensorflow-hub"
             ) from e
         try:
             # hub.load caches under ~/.cache by default; can be controlled via TFHUB_CACHE_DIR
             self._model = hub.load(self.model_handle)
-        except Exception as e:  # pragma: no cover - requires network/cache
+        except (OSError, ValueError, ConnectionError) as e:  # pragma: no cover - requires network/cache
             raise RuntimeError(
                 f"Failed to load FILM model from TF Hub: {self.model_handle}. "
-                "Ensure network access or pre-cache the model."
+                "Ensure network access or pre-cache the model. "
+                f"Error: {type(e).__name__}: {e}"
             ) from e
 
     def morph_pair(self, img_a: np.ndarray, img_b: np.ndarray, frames: int) -> List[np.ndarray]:

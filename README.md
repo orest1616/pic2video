@@ -50,8 +50,7 @@ docker/Dockerfile         # Production image
 
 ## Run locally (Python)
 
-Prereqs: Python 3.11, ffmpeg installed (Docker image includes it).
-Optional for RIFE/FILM: tensorflow + tensorflow-hub. In Docker, enable via build arg `WITH_FILM=1` (installs optional deps `.[film]`). On macOS, prefer Docker.
+Prereqs: Python 3.11+, ffmpeg installed (Docker image includes it).
 
 ```
 python -m venv .venv
@@ -62,6 +61,28 @@ uvicorn app.main:app --host 0.0.0.0 --port 8080
 ```
 
 Open http://localhost:8080 to use the UI. API docs at http://localhost:8080/docs.
+
+### Optional: Enable FILM (for 'rife' method)
+
+FILM provides high-quality frame interpolation but requires TensorFlow (~500MB). To enable:
+
+```bash
+# Option 1: Install from pyproject.toml
+pip install -e ".[film]"
+
+# Option 2: Install directly
+pip install tensorflow-cpu tensorflow-hub
+
+# Option 3: Use requirements.txt (uncomment FILM deps first)
+pip install -r requirements.txt
+```
+
+Set environment variable (optional, for custom cache):
+```bash
+export TFHUB_CACHE_DIR=/tmp/tfhub_cache
+```
+
+In Docker, enable via build arg `WITH_FILM=1` which installs optional deps. On macOS, prefer Docker for FILM support.
 
 ## Run with Docker
 
@@ -124,6 +145,23 @@ This service is a self-contained HTTP server. To run on RunPod:
 - Map container port `8080` to an external port.
 - Optionally mount a persistent volume to `/app/data` to keep generated videos.
 - No cloud-specific dependencies are required.
+
+Alternatively, use the automated setup script:
+
+```
+bash setup_and_run.sh
+```
+
+This script installs dependencies, creates a venv, and starts uvicorn.
+
+## Run on Google Colab
+
+For a quick start without Docker, see [COLAB.md](COLAB.md) or use the prepared notebook at `notebooks/pic2video_colab.ipynb`. The notebook:
+
+- Installs system packages (ffmpeg) and Python dependencies
+- Loads the project code (upload ZIP or git clone)
+- Starts FastAPI in the background
+- Exposes a public URL via ngrok (requires free ngrok authtoken from https://dashboard.ngrok.com/get-started/your-authtoken)
 
 ## API summary
 

@@ -1,0 +1,17 @@
+# Основні залежності для pic2video
+# Також можна встановити через: pip install .
+
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+python-multipart>=0.0.9
+jinja2>=3.1.4
+opencv-python-headless>=4.10.0.84
+numpy>=1.26.0
+imageio>=2.34.0
+imageio-ffmpeg>=0.4.9
+
+# Опціонально: для методу 'rife' (FILM інтерполяція)
+# Розкоментуйте для встановлення:
+# tensorflow-cpu>=2.15.0
+# tensorflow-hub>=0.16.1

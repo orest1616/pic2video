@@ -60,15 +60,26 @@ print("Server started on :8080; logs: /content/server.log")
 
 6) Expose public URL with ngrok
 
+Спочатку отримайте безкоштовний токен ngrok:
+1. Зареєструйтеся на https://dashboard.ngrok.com/signup
+2. Скопіюйте ваш authtoken зі сторінки https://dashboard.ngrok.com/get-started/your-authtoken
+3. Вставте його в код нижче замість `"ВАШ_NGROK_TOKEN"`
+
 ```python
 import os
 from pyngrok import ngrok
 
-token = os.getenv("NGROK_AUTHTOKEN")
-if token:
+# Вставте свій токен тут (або встановіть змінну оточення NGROK_AUTHTOKEN)
+NGROK_TOKEN = "ВАШ_NGROK_TOKEN"  # отримайте на https://dashboard.ngrok.com/get-started/your-authtoken
+
+token = os.getenv("NGROK_AUTHTOKEN", NGROK_TOKEN)
+if token and token != "ВАШ_NGROK_TOKEN":
     ngrok.set_auth_token(token)
-public_url = ngrok.connect(8080, "http")
-print("Public URL:", public_url)
+    public_url = ngrok.connect(8080, "http")
+    print("Public URL:", public_url)
+else:
+    print("⚠️ Будь ласка, встановіть NGROK_AUTHTOKEN!")
+    print("Отримати токен можна тут: https://dashboard.ngrok.com/get-started/your-authtoken")
 ```
 
 7) Open the UI
